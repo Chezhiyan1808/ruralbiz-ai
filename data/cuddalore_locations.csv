@@ -1,0 +1,21 @@
+﻿Location,Market_Type,Catchment,Best_Category,Second_Best,Best_B2B,Best_Low_Investment,Competition,Demand_Stability,Investment_Range
+Cuddalore,District headquarters/coastal administrative centre,Cuddalore city and district catchment,Documentation/health support,Grocery delivery,Printing/online services,Office supplies,High,High,₹0.75–5 lakh
+Panruti,Agricultural and trading centre,Panruti taluk and surrounding villages,Jackfruit/cashew value addition,Agri nursery,Jackfruit/cashew packing,Regional snack wholesale,Medium,Medium/high but seasonal,₹0.75–3 lakh
+Nellikuppam,Industrial/residential municipality,Nearby villages and factory-worker catchment,Worker meal subscriptions,Affordable grocery,Meal supply to factories,Tailoring/uniforms,Medium,High,₹0.6–4 lakh
+Kurinjipadi,Agricultural town,Kurinjipadi villages and Neyveli/Cuddalore corridor,Agri service,Two-wheeler service,Farm-input delivery,Mobile repair,Medium,Medium/high,₹0.5–4 lakh
+Vadalur,Pilgrimage and rural market,Devotee and surrounding-village catchment,Pilgrim vegetarian food,Devotional retail,Group meal supply,Snack/water packs,Medium,Medium/seasonal,₹0.6–3 lakh
+Neyveli,Industrial township,NLC and residential township catchment,Electrical/CCTV/inverter AMC,Premium grocery delivery,Industrial/home service contracts,Appliance repair,Medium/high,High,₹1.5–5 lakh
+Chidambaram,"Pilgrimage, education and tourism centre","Chidambaram taluk, students and tourists",Student printing/documentation,Tourist food,Hostel/college supplies,Printing/project centre,High,High/seasonal,₹1–4 lakh
+Pichavaram,Tourism and fishing destination,Tourist and local village catchment,Tourist convenience/snack packs,Food packs,Boat-operator supplies,Snack kiosk,Low/seasonal,Seasonal,₹0.75–2.5 lakh
+Parangipettai,Coastal fishing and trading market,Coastal villages and seafood trade,Seafood packaging/ice supplies,Coastal workwear,Seafood packaging,Fishing accessories,Medium,Medium,₹1–5 lakh
+Sethiathoppu,Highway/agricultural service market,Nearby paddy villages and road traffic,Tyre/battery/roadside service,Farm service,Agricultural repair,Puncture and tea,Low/medium,High,₹0.6–4 lakh
+Bhuvanagiri,Pilgrimage/heritage and agricultural town,Bhuvanagiri taluk and nearby villages,Pilgrim services,Pharmacy/documentation,Group meals,Puja/flower retail,Medium,Medium,₹0.4–3 lakh
+Kattumannarkoil,Agricultural/paddy market,Kattumannarkoil taluk villages,Farm machinery service,Wholesale grocery,Village-store supply,Sprayer/pump repair,Medium,High/seasonal,₹1–5 lakh
+Srimushnam,Pilgrimage and agricultural town,Pilgrim and rural catchment,Pilgrim food,Flowers/puja,Group meal supply,Garland supply,Low/medium,Seasonal,₹0.4–2 lakh
+Lalpet,Small rural trading/service market,Local village cluster,Mobile repair/documentation,Tailoring,Village service route,Repair/accessories kiosk,Low/medium,Medium,₹0.3–2 lakh
+Virudhachalam,Major transport/agriculture market,Virudhachalam taluk and villages,Auto/agri service,Wholesale grocery,Farm machinery service,Spare-parts counter,High,High,₹1.5–6 lakh
+Tittakudi,Rural agricultural service town,Tittakudi taluk villages,Farm repair,Budget grocery,Farm-service route,Pump/sprayer repair,Low/medium,Medium/high,₹1–4 lakh
+Tholudur,Highway-linked small market,Local villages and highway travellers,Roadside service,Food,Driver supplies,Puncture/tea,Low/medium,High,₹0.6–3 lakh
+Pennadam,Industrial/agricultural/transport market,Industrial workers and villages,Industrial electrical supplies,Worker food,Industrial supplies,Workwear/accessories,Medium,High,₹1–6 lakh
+Thiruvattathurai,Small village/local service market; verify exact administration,Village cluster pending field validation,Home service/tailoring,Mobile repair pickup,Village delivery,Tailoring,Unknown,Unknown,₹0.3–1.5 lakh
+Perumulai,Small rural market; verify exact administration,Village cluster pending field validation,Agri service,Documentation,Village route,Farm-input delivery,Unknown,Unknown,₹0.3–2 lakh
