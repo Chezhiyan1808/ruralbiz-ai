@@ -140,7 +140,7 @@ def query_groq_sync(prompt: str) -> str:
         return ""
     try:
         completion = groq_client.chat.completions.create(
-            model="llama3-8b-8192",
+            model="openai/gpt-oss-20b",
             messages=[
                 {"role": "system", "content": "You are an expert rural banking and MSME consultant for Tamil Nadu."},
                 {"role": "user", "content": prompt}
@@ -344,6 +344,7 @@ def download_dpr(req: AnalyzeRequest):
         media_type="application/pdf",
         headers={"Content-Disposition": f"attachment; filename=DPR_{req.taluk}_{village}.pdf"}
     )
+
 
 
 
