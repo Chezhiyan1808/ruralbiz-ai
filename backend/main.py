@@ -1,6 +1,9 @@
-import os
+﻿import os
 import io
-import sqlite3
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from dotenv import load_dotenv
+load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
 import asyncio
 from typing import Optional
 from fastapi import FastAPI, Response
@@ -37,15 +40,15 @@ app.add_middleware(
 )
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "ruralbiz.db")
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 def init_db():
     try:
-        conn = sqlite3.connect(DB_PATH)
+        conn = psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
         cursor = conn.cursor()
         cursor.execute("""
             CREATE TABLE IF NOT EXISTS analyses (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id SERIAL PRIMARY KEY,
                 taluk TEXT,
                 village TEXT,
                 category TEXT,
@@ -53,12 +56,12 @@ def init_db():
                 total_outlay REAL,
                 loan REAL,
                 response TEXT,
-                timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+                timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
         """)
         conn.commit()
         conn.close()
-        print(f"[DB READY] Connected to database at: {DB_PATH}")
+        print(f"[DB READY] Connected to Supabase PostgreSQL")
     except Exception as e:
         print("[DB INIT ERROR]:", e)
 
@@ -100,8 +103,7 @@ def get_villages(taluk: str):
 @app.get("/history")
 def get_history():
     try:
-        conn = sqlite3.connect(DB_PATH, timeout=10.0)
-        conn.row_factory = sqlite3.Row
+        conn = psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor, connect_timeout=10)
         cursor = conn.cursor()
         cursor.execute("SELECT id, taluk, village, category, margin, total_outlay, loan, timestamp FROM analyses ORDER BY id DESC LIMIT 10")
         rows = cursor.fetchall()
@@ -188,11 +190,11 @@ async def generate_resilient_advisory(prompt: str, village: str, taluk: str, cat
 
     if is_tamil:
         return (
-            f"**{village} கிராமத்திற்கான தொழில் திட்ட வழிகாட்டுதல் ({taluk} வட்டம்)**\n\n"
-            f"1. **சந்தை தேவை & வாய்ப்பு**: {village} கிராமத்தில் உள்ள சுமார் {hh_count:,} குடும்பங்களின் தினசரி நுகர்வுத் தேவையை இலக்காகக் கொண்டு {category} சார்ந்த தொழிலை தொடங்குவது நிலையான வருவாய் தரும்.\n\n"
-            f"2. **மூலதன கட்டமைப்பு**: தொழில் முனைவோர் சொந்த முதலீடு (10%): ₹{margin:,.0f} | மொத்த திட்ட மதிப்பு: ₹{cost:,.0f} | அங்கீகரிக்கப்பட்ட அரசு சலுகைக் கடன் (90%): ₹{loan:,.0f}.\n\n"
-            f"3. **அரசு மானிய இணைப்பு**: இத்தொழிலுக்கு {scheme} மற்றும் TN UYEGP திட்டத்தின் கீழ் 25% முதல் 35% வரை மூலதன மானியம் பெற தகுதி உள்ளது. ஆரம்ப கட்டத்தில் 6 மாத தவணை சலுகை காலம் (Moratorium Grace Period) பொருந்தும்.\n\n"
-            f"4. **நடைமுறை மூலதனம்**: உள்ளூர் அறுவடை கால பணப்புழக்க சுழற்சிகளை சமாளிக்க 45 முதல் 60 நாட்களுக்கான மூலப்பொருள் மற்றும் அவசர கையிருப்பு நிதி பராமரிக்கப்பட வேண்டும்."
+            f"**{village} à®•à®¿à®°à®¾à®®à®¤à¯à®¤à®¿à®±à¯à®•à®¾à®© à®¤à¯Šà®´à®¿à®²à¯ à®¤à®¿à®Ÿà¯à®Ÿ à®µà®´à®¿à®•à®¾à®Ÿà¯à®Ÿà¯à®¤à®²à¯ ({taluk} à®µà®Ÿà¯à®Ÿà®®à¯)**\n\n"
+            f"1. **à®šà®¨à¯à®¤à¯ˆ à®¤à¯‡à®µà¯ˆ & à®µà®¾à®¯à¯à®ªà¯à®ªà¯**: {village} à®•à®¿à®°à®¾à®®à®¤à¯à®¤à®¿à®²à¯ à®‰à®³à¯à®³ à®šà¯à®®à®¾à®°à¯ {hh_count:,} à®•à¯à®Ÿà¯à®®à¯à®ªà®™à¯à®•à®³à®¿à®©à¯ à®¤à®¿à®©à®šà®°à®¿ à®¨à¯à®•à®°à¯à®µà¯à®¤à¯ à®¤à¯‡à®µà¯ˆà®¯à¯ˆ à®‡à®²à®•à¯à®•à®¾à®•à®•à¯ à®•à¯Šà®£à¯à®Ÿà¯ {category} à®šà®¾à®°à¯à®¨à¯à®¤ à®¤à¯Šà®´à®¿à®²à¯ˆ à®¤à¯Šà®Ÿà®™à¯à®•à¯à®µà®¤à¯ à®¨à®¿à®²à¯ˆà®¯à®¾à®© à®µà®°à¯à®µà®¾à®¯à¯ à®¤à®°à¯à®®à¯.\n\n"
+            f"2. **à®®à¯‚à®²à®¤à®© à®•à®Ÿà¯à®Ÿà®®à¯ˆà®ªà¯à®ªà¯**: à®¤à¯Šà®´à®¿à®²à¯ à®®à¯à®©à¯ˆà®µà¯‹à®°à¯ à®šà¯Šà®¨à¯à®¤ à®®à¯à®¤à®²à¯€à®Ÿà¯ (10%): â‚¹{margin:,.0f} | à®®à¯Šà®¤à¯à®¤ à®¤à®¿à®Ÿà¯à®Ÿ à®®à®¤à®¿à®ªà¯à®ªà¯: â‚¹{cost:,.0f} | à®…à®™à¯à®•à¯€à®•à®°à®¿à®•à¯à®•à®ªà¯à®ªà®Ÿà¯à®Ÿ à®…à®°à®šà¯ à®šà®²à¯à®•à¯ˆà®•à¯ à®•à®Ÿà®©à¯ (90%): â‚¹{loan:,.0f}.\n\n"
+            f"3. **à®…à®°à®šà¯ à®®à®¾à®©à®¿à®¯ à®‡à®£à¯ˆà®ªà¯à®ªà¯**: à®‡à®¤à¯à®¤à¯Šà®´à®¿à®²à¯à®•à¯à®•à¯ {scheme} à®®à®±à¯à®±à¯à®®à¯ TN UYEGP à®¤à®¿à®Ÿà¯à®Ÿà®¤à¯à®¤à®¿à®©à¯ à®•à¯€à®´à¯ 25% à®®à¯à®¤à®²à¯ 35% à®µà®°à¯ˆ à®®à¯‚à®²à®¤à®© à®®à®¾à®©à®¿à®¯à®®à¯ à®ªà¯†à®± à®¤à®•à¯à®¤à®¿ à®‰à®³à¯à®³à®¤à¯. à®†à®°à®®à¯à®ª à®•à®Ÿà¯à®Ÿà®¤à¯à®¤à®¿à®²à¯ 6 à®®à®¾à®¤ à®¤à®µà®£à¯ˆ à®šà®²à¯à®•à¯ˆ à®•à®¾à®²à®®à¯ (Moratorium Grace Period) à®ªà¯Šà®°à¯à®¨à¯à®¤à¯à®®à¯.\n\n"
+            f"4. **à®¨à®Ÿà¯ˆà®®à¯à®±à¯ˆ à®®à¯‚à®²à®¤à®©à®®à¯**: à®‰à®³à¯à®³à¯‚à®°à¯ à®…à®±à¯à®µà®Ÿà¯ˆ à®•à®¾à®² à®ªà®£à®ªà¯à®ªà¯à®´à®•à¯à®• à®šà¯à®´à®±à¯à®šà®¿à®•à®³à¯ˆ à®šà®®à®¾à®³à®¿à®•à¯à®• 45 à®®à¯à®¤à®²à¯ 60 à®¨à®¾à®Ÿà¯à®•à®³à¯à®•à¯à®•à®¾à®© à®®à¯‚à®²à®ªà¯à®ªà¯Šà®°à¯à®³à¯ à®®à®±à¯à®±à¯à®®à¯ à®…à®µà®šà®° à®•à¯ˆà®¯à®¿à®°à¯à®ªà¯à®ªà¯ à®¨à®¿à®¤à®¿ à®ªà®°à®¾à®®à®°à®¿à®•à¯à®•à®ªà¯à®ªà®Ÿ à®µà¯‡à®£à¯à®Ÿà¯à®®à¯."
         )
     else:
         return (
@@ -237,13 +239,13 @@ Enterprise Sector: {req.category}
 Financial Setup: Promoter Margin = INR {margin:,.0f} (10%), Project Outlay = INR {cost:,.0f}, Concessional Loan = INR {financial['eligible_loan']:,.0f} ({financial['scheme_name']}).
 Local Census Profile for {village}: Population = {pop_count:,}, Households = {hh_count:,}.
 
-Language Instruction: {"Strictly respond in fluent, professional Tamil script (தமிழ்) only. All headings and sentences must be in pure Tamil." if is_tamil else "Respond in clear professional English."}
+Language Instruction: {"Strictly respond in fluent, professional Tamil script (à®¤à®®à®¿à®´à¯) only. All headings and sentences must be in pure Tamil." if is_tamil else "Respond in clear professional English."}
 
 Provide a bankable business plan breakdown tailored specifically for {village}:
-1. 🎯 Market Opportunity & Catchment Demand in {village}
-2. ⚙️ Machinery, Local Sourcing & Facility Setup
-3. 🏛️ Applicable Subsidies ({financial['scheme_name']} / TN UYEGP / PMFME)
-4. 📈 Working Capital Controls & Risk Mitigation
+1. ðŸŽ¯ Market Opportunity & Catchment Demand in {village}
+2. âš™ï¸ Machinery, Local Sourcing & Facility Setup
+3. ðŸ›ï¸ Applicable Subsidies ({financial['scheme_name']} / TN UYEGP / PMFME)
+4. ðŸ“ˆ Working Capital Controls & Risk Mitigation
 """
 
     analysis_text = await generate_resilient_advisory(
@@ -260,11 +262,11 @@ Provide a bankable business plan breakdown tailored specifically for {village}:
     )
 
     try:
-        conn = sqlite3.connect(DB_PATH, timeout=10.0)
+        conn = psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor, connect_timeout=10)
         cursor = conn.cursor()
         cursor.execute(
             """INSERT INTO analyses (taluk, village, category, margin, total_outlay, loan, response) 
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (%s, %s, %s, %s, %s, %s, %s)""",
             (req.taluk, village, req.category, float(margin), float(cost), float(financial['eligible_loan']), str(analysis_text))
         )
         conn.commit()
@@ -342,3 +344,6 @@ def download_dpr(req: AnalyzeRequest):
         media_type="application/pdf",
         headers={"Content-Disposition": f"attachment; filename=DPR_{req.taluk}_{village}.pdf"}
     )
+
+
+
